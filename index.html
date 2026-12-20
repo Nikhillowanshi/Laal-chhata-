@@ -1543,7 +1543,14 @@
         <script>
             {
                 // ---- settings: paste your real links here ----
-                const APK_URL = "https://drive.google.com/file/d/1Np3J3ZB_iTi_lC9YjNJvn8mqw4aSQ8cp/view?usp=drivesdk";        // e.g. https://github.com/you/chirag/releases/download/v1/ChiragKaRaaz.apk
+                /* ==========================================================
+                   APNA GOOGLE DRIVE LINK SIRF YAHAN DAALO (quotes ke andar)
+                   Jaise: "https://drive.google.com/file/d/XXXXXXXX/view?usp=sharing"
+                   Drive me file ko "Anyone with the link" par share karna zaroori hai.
+                   Ye link saare "Download APK" / "Get the APK" buttons par apne-aap lag jaayega.
+                   ========================================================== */
+                const DRIVE_LINK = "https://drive.google.com/file/d/1Np3J3ZB_iTi_lC9YjNJvn8mqw4aSQ8cp/view?usp=drivesdk";
+
                 const CONTACT_EMAIL = "lowanshinikhil91@gmail.com";
 
                 const $ = s => document.querySelector(s);
@@ -1611,10 +1618,19 @@
                 ];
                 $('#faqs').innerHTML = faqs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 
-                // download button
-                const dl = $('#dlbtn');
-                if (APK_URL) { dl.href = APK_URL; dl.rel = 'noopener'; }
-                else dl.addEventListener('click', e => { e.preventDefault(); $('#soon').style.display = 'block'; });
+                // download buttons — sab par DRIVE_LINK lagta hai
+                const driveDirect = link => {
+                    const m = String(link).match(/\/d\/([\w-]{10,})/) || String(link).match(/[?&]id=([\w-]{10,})/);
+                    return m ? `https://drive.google.com/uc?export=download&id=${m[1]}` : link;
+                };
+                const APK_URL = DRIVE_LINK.trim() ? driveDirect(DRIVE_LINK.trim()) : '';
+                document.querySelectorAll('#dlbtn, a.btn[href="#download"], a.cta[href="#download"]').forEach(btn => {
+                    if (APK_URL) {
+                        btn.href = APK_URL; btn.target = '_blank'; btn.rel = 'noopener';
+                    } else if (btn.id === 'dlbtn') {
+                        btn.addEventListener('click', e => { e.preventDefault(); $('#soon').style.display = 'block'; });
+                    }
+                });
 
                 // contact form
                 let msg = '';
